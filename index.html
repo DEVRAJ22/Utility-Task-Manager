@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="view active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>Task Management</h1>
+                    <p>Inter-Department System</p>
+                </div>
+                
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="loginMobile">Mobile Number</label>
+                        <input 
+                            type="tel" 
+                            id="loginMobile" 
+                            placeholder="Enter mobile number" 
+                            class="form-input"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPin">PIN</label>
+                        <input 
+                            type="password" 
+                            id="loginPin" 
+                            placeholder="Enter PIN" 
+                            class="form-input"
+                        >
+                    </div>
+                    
+                    <button id="loginBtn" class="btn btn-primary btn-block">Login</button>
+                    
+                    <div class="login-demo">
+                        <p>Demo Login:</p>
+                        <p><strong>Mobile:</strong> admin</p>
+                        <p><strong>PIN:</strong> 6290</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div id="adminDashboardView" class="view">
+        <div class="dashboard-container">
+            <header class="dashboard-header">
+                <div class="header-top">
+                    <h1>Admin Dashboard</h1>
+                    <button id="adminLogoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+                <div class="user-info">
+                    <p id="adminCurrentUserName">Admin User</p>
+                    <p id="adminCurrentUserDesignation">Administrator</p>
+                </div>
+                <div class="tabs-navigation">
+                    <button class="tab-btn active" data-tab="admin-overview"><span class="nav-icon">📊</span>Overview</button>
+                    <button class="tab-btn" data-tab="manage-users"><span class="nav-icon">👥</span>Users</button>
+                    <button class="tab-btn" data-tab="create-task"><span class="nav-icon">➕</span>Create Task</button>
+                    <button class="tab-btn" data-tab="admin-my-tasks"><span class="nav-icon">🧩</span>My Tasks</button>
+                    <button class="tab-btn" data-tab="admin-assigned-by-me"><span class="nav-icon">🗂️</span>Assigned By Me</button>
+                    <button class="tab-btn" data-tab="task-management"><span class="nav-icon">📋</span>All Tasks</button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <!-- Admin Overview Tab -->
+                <section id="admin-overview" class="tab-content active">
+                    <!-- Filters Header -->
+                    <div class="section filters-header">
+                        <h3>Filters</h3>
+                        <div class="filters-grid">
+                            <div class="form-group">
+                                <label for="overviewFilterStatus">Status</label>
+                                <select id="overviewFilterStatus" class="form-input">
+                                    <option value="">All Status</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="overviewFilterPriority">Priority</label>
+                                <select id="overviewFilterPriority" class="form-input">
+                                    <option value="">All Priority</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="overviewFilterArea">Area</label>
+                                <select id="overviewFilterArea" class="form-input">
+                                    <option value="">All Areas</option>
+                                    <option value="Central Utility Office">Central Utility Office</option>
+                                    <option value="Canteen">Canteen</option>
+                                    <option value="Wellman Guest House">Wellman Guest House</option>
+                                    <option value="Jhatibandh Area">Jhatibandh Area</option>
+                                    <option value="Reservoir Area">Reservoir Area</option>
+                                    <option value="RML 4 Hutment">RML 4 Hutment</option>
+                                    <option value="RML 5 Hutment">RML 5 Hutment</option>
+                                    <option value="Plumbing">Plumbing</option>
+                                    <option value="Carpenter">Carpenter</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="overviewFilterUser">Assigned User</label>
+                                <select id="overviewFilterUser" class="form-input">
+                                    <option value="">All Users</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="overviewFilterAssignedBy">Assigned By</label>
+                                <select id="overviewFilterAssignedBy" class="form-input">
+                                    <option value="">All Users</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalUsersCount">0</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTasksCount">0</div>
+                            <div class="stat-label">Total Tasks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="completedTasksCount">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="pendingTasksCount">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="inProgressTasksCount">0</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="onHoldTasksCount">0</div>
+                            <div class="stat-label">On Hold</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-container">
+                        <div class="chart-section">
+                            <h3>Task Status Distribution</h3>
+                            <canvas id="statusChart" class="dashboard-chart"></canvas>
+                        </div>
+                        <div class="chart-section">
+                            <h3>Task Priority Distribution</h3>
+                            <canvas id="priorityChart" class="dashboard-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Table -->
+                    <div class="section">
+                        <h2>Task Details</h2>
+                        <div id="adminRecentTasks" class="tasks-list">
+                            <!-- Tasks will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manage Users Tab -->
+                <section id="manage-users" class="tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>Manage Users</h2>
+                            <button class="btn btn-primary" id="showAddUserFormBtn">+ Add User</button>
+                        </div>
+
+                        <!-- Add User Form (Hidden by default) -->
+                        <div id="addUserForm" class="form-section hidden">
+                            <h3>Add New User</h3>
+                            <div class="form-group">
+                                <label for="newUserName">Full Name</label>
+                                <input type="text" id="newUserName" class="form-input" placeholder="Enter full name">
+                            </div>
+                            <div class="form-group">
+                                <label for="newUserMobile">Mobile Number</label>
+                                <input type="tel" id="newUserMobile" class="form-input" placeholder="Enter mobile number">
+                            </div>
+                            <div class="form-group">
+                                <label for="newUserPin">PIN</label>
+                                <input type="password" id="newUserPin" class="form-input" placeholder="Enter PIN">
+                            </div>
+                            <div class="form-group">
+                                <label for="newUserDesignation">Designation</label>
+                                <input type="text" id="newUserDesignation" class="form-input" placeholder="Enter designation">
+                            </div>
+                            <div class="form-group">
+                                <label for="newUserWorkingAreas">Working Areas (Select Multiple)</label>
+                                <div class="multi-select-wrapper">
+                                    <div id="newUserWorkingAreas" class="multi-select">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Central Utility Office" class="area-checkbox"> Central Utility Office
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Canteen" class="area-checkbox"> Canteen
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Wellman Guest House" class="area-checkbox"> Wellman Guest House
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Jhatibandh Area" class="area-checkbox"> Jhatibandh Area
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Reservoir Area" class="area-checkbox"> Reservoir Area
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="RML 4 Hutment" class="area-checkbox"> RML 4 Hutment
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="RML 5 Hutment" class="area-checkbox"> RML 5 Hutment
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Plumbing" class="area-checkbox"> Plumbing
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" value="Carpenter" class="area-checkbox"> Carpenter
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label co-admin-checkbox">
+                                    <input type="checkbox" id="newUserCoAdmin"> Make Co-Admin (Full Permissions)
+                                </label>
+                            </div>
+                            <div class="form-actions">
+                                <button id="addUserBtn" class="btn btn-primary">Add User</button>
+                                <button id="cancelAddUserBtn" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+
+                        <!-- Users List -->
+                        <div id="usersList" class="users-list">
+                            <!-- Users will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Create Task Tab -->
+                <section id="create-task" class="tab-content">
+                    <div class="section">
+                        <h2>Create New Task</h2>
+                        <div class="form-group">
+                            <label for="taskTitle">Task Title</label>
+                            <input type="text" id="taskTitle" class="form-input" placeholder="Enter task title">
+                        </div>
+                        <div class="form-group">
+                            <label for="taskDescription">Description</label>
+                            <textarea id="taskDescription" class="form-input" placeholder="Enter task description" rows="4"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Area Category (Select Multiple)</label>
+                            <div class="multi-select-wrapper">
+                                <div id="taskAreaCategory" class="multi-select">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Central Utility Office" class="task-area-checkbox"> Central Utility Office
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Canteen" class="task-area-checkbox"> Canteen
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Wellman Guest House" class="task-area-checkbox"> Wellman Guest House
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Jhatibandh Area" class="task-area-checkbox"> Jhatibandh Area
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Reservoir Area" class="task-area-checkbox"> Reservoir Area
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="RML 4 Hutment" class="task-area-checkbox"> RML 4 Hutment
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="RML 5 Hutment" class="task-area-checkbox"> RML 5 Hutment
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Plumbing" class="task-area-checkbox"> Plumbing
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Carpenter" class="task-area-checkbox"> Carpenter
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskAssignees">Assign To Users (Select Multiple)</label>
+                            <div id="taskAssigneesContainer" class="multi-select-wrapper">
+                                <div id="taskAssignees" class="multi-select">
+                                    <!-- Will be populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskDueDatePreset">Due Date Preset</label>
+                            <select id="taskDueDatePreset" class="form-input">
+                                <option value="">Select Preset or Manual Input</option>
+                                <option value="today">Today</option>
+                                <option value="tomorrow">Tomorrow</option>
+                                <option value="3days">3 Days</option>
+                                <option value="7days">7 Days</option>
+                                <option value="30days">30 Days</option>
+                                <option value="manual">Manual Input</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date</label>
+                            <input type="date" id="taskDueDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority" class="form-input">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskImage">Attach Image (Optional)</label>
+                            <input type="file" id="taskImage" class="form-input" accept="image/*">
+                            <small>Supported formats: JPG, PNG, GIF (Max 5MB)</small>
+                        </div>
+                        <button id="createTaskBtn" class="btn btn-primary btn-block">Create Task</button>
+                    </div>
+                </section>
+
+                <!-- Task Management Tab -->
+                <section id="admin-my-tasks" class="tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>Tasks Assigned To Me</h2>
+                            <div class="filter-group user-filters-group">
+                                <select id="adminMyTaskStatusFilter" class="form-input">
+                                    <option value="">All Status</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <select id="adminMyTaskAssignedByFilter" class="form-input">
+                                    <option value="">All Assigned By</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="adminMyTasksList" class="tasks-list"></div>
+                    </div>
+                </section>
+
+                <section id="admin-assigned-by-me" class="tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>Tasks Assigned By Me</h2>
+                            <div class="filter-group user-filters-group">
+                                <select id="adminAssignedByMeStatusFilter" class="form-input">
+                                    <option value="">All Status</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <select id="adminAssignedByMeAssigneeFilter" class="form-input">
+                                    <option value="">All Assignees</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="adminAssignedByMeList" class="tasks-list"></div>
+                    </div>
+                </section>
+
+                <section id="task-management" class="tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>All Tasks</h2>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="adminAllTasksTable" class="tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Assigned By</th>
+                                        <th>Assigned To</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                    <tr class="filter-row">
+                                        <th><input type="text" id="allTasksFilterTitle" class="form-input" placeholder="Filter title"></th>
+                                        <th>
+                                            <select id="allTasksFilterStatus" class="form-input">
+                                                <option value="">All</option>
+                                                <option value="Pending">Pending</option>
+                                                <option value="In Progress">In Progress</option>
+                                                <option value="On Hold">On Hold</option>
+                                                <option value="Completed">Completed</option>
+                                            </select>
+                                        </th>
+                                        <th>
+                                            <select id="allTasksFilterPriority" class="form-input">
+                                                <option value="">All</option>
+                                                <option value="Low">Low</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="High">High</option>
+                                            </select>
+                                        </th>
+                                        <th><select id="allTasksFilterAssignedBy" class="form-input"><option value="">All</option></select></th>
+                                        <th><select id="allTasksFilterAssignedTo" class="form-input"><option value="">All</option></select></th>
+                                        <th><input type="date" id="allTasksFilterDueDate" class="form-input"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminAllTasksTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- USER DASHBOARD VIEW -->
+    <div id="userDashboardView" class="view">
+        <div class="dashboard-container">
+            <header class="dashboard-header">
+                <div class="header-top">
+                    <h1>User Dashboard</h1>
+                    <button id="userLogoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+                <div class="user-info">
+                    <p id="currentUserName">User Name</p>
+                    <p id="currentUserDepartment">Department</p>
+                </div>
+                <div class="tabs-navigation">
+                    <button class="tab-btn user-tab-btn active" data-user-tab="user-assign-task"><span class="nav-icon">➕</span>Assign Task</button>
+                    <button class="tab-btn user-tab-btn" data-user-tab="user-my-tasks"><span class="nav-icon">🧩</span>My Tasks</button>
+                    <button class="tab-btn user-tab-btn" data-user-tab="user-assigned-by-me"><span class="nav-icon">🗂️</span>Assigned By Me</button>
+                    <button class="tab-btn user-tab-btn" data-user-tab="user-statistics"><span class="nav-icon">📈</span>Statistics</button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <section id="user-assign-task" class="user-tab-content active">
+                    <div class="section">
+                        <h2>Create and Assign Task</h2>
+                        <div class="form-group">
+                            <label for="userTaskTitle">Task Title</label>
+                            <input type="text" id="userTaskTitle" class="form-input" placeholder="Enter task title">
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskDescription">Description</label>
+                            <textarea id="userTaskDescription" class="form-input" placeholder="Enter task description" rows="4"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Area Category (Select Multiple)</label>
+                            <div class="multi-select-wrapper">
+                                <div id="userTaskAreaCategory" class="multi-select">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Central Utility Office" class="user-task-area-checkbox"> Central Utility Office
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Canteen" class="user-task-area-checkbox"> Canteen
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Wellman Guest House" class="user-task-area-checkbox"> Wellman Guest House
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Jhatibandh Area" class="user-task-area-checkbox"> Jhatibandh Area
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Reservoir Area" class="user-task-area-checkbox"> Reservoir Area
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="RML 4 Hutment" class="user-task-area-checkbox"> RML 4 Hutment
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="RML 5 Hutment" class="user-task-area-checkbox"> RML 5 Hutment
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Plumbing" class="user-task-area-checkbox"> Plumbing
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" value="Carpenter" class="user-task-area-checkbox"> Carpenter
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskAssignees">Assign To Users (Select Multiple)</label>
+                            <div id="userTaskAssigneesContainer" class="multi-select-wrapper">
+                                <div id="userTaskAssignees" class="multi-select">
+                                    <!-- Will be populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskDueDatePreset">Due Date Preset</label>
+                            <select id="userTaskDueDatePreset" class="form-input">
+                                <option value="">Select Preset or Manual Input</option>
+                                <option value="today">Today</option>
+                                <option value="tomorrow">Tomorrow</option>
+                                <option value="3days">3 Days</option>
+                                <option value="7days">7 Days</option>
+                                <option value="30days">30 Days</option>
+                                <option value="manual">Manual Input</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskDueDate">Due Date</label>
+                            <input type="date" id="userTaskDueDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskPriority">Priority</label>
+                            <select id="userTaskPriority" class="form-input">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="userTaskImage">Attach Image (Optional)</label>
+                            <input type="file" id="userTaskImage" class="form-input" accept="image/*">
+                            <small>Supported formats: JPG, PNG, GIF (Max 5MB)</small>
+                        </div>
+                        <button id="userCreateTaskBtn" class="btn btn-primary btn-block">Create Task</button>
+                    </div>
+                </section>
+
+                <section id="user-my-tasks" class="user-tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>Tasks Assigned To Me</h2>
+                            <div class="filter-group user-filters-group">
+                                <select id="userMyTaskFilter" class="form-input">
+                                    <option value="">All Tasks</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <select id="userMyAssignedByFilter" class="form-input">
+                                    <option value="">All Assigned By</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="userMyTasksList" class="tasks-list">
+                            <!-- Tasks will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="user-assigned-by-me" class="user-tab-content">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>Tasks Assigned By Me</h2>
+                            <div class="filter-group user-filters-group">
+                                <select id="userAssignedByMeStatusFilter" class="form-input">
+                                    <option value="">All Tasks</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <select id="userAssignedByMeAssigneeFilter" class="form-input">
+                                    <option value="">All Assignees</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="userAssignedByMeList" class="tasks-list">
+                            <!-- Tasks will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="user-statistics" class="user-tab-content">
+                    <div class="section">
+                        <h2>My Statistics</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="myTotalTasksCount">0</div>
+                                <div class="stat-label">My Total Tasks</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="myCompletedTasksCount">0</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="myPendingTasksCount">0</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="myInProgressTasksCount">0</div>
+                                <div class="stat-label">In Progress</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="myOnHoldTasksCount">0</div>
+                                <div class="stat-label">On Hold</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="myAssignedByMeCount">0</div>
+                                <div class="stat-label">Assigned By Me</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- TASK DETAIL MODAL -->
+    <div id="taskModal" class="modal hidden">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTaskTitle">Task Details</h2>
+                <button class="modal-close" id="closeTaskModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label>Title</label>
+                    <p id="modalTaskTitleText"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Description</label>
+                    <p id="modalTaskDescription"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Area Category</label>
+                    <p id="modalTaskAreaCategory"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Assigned To</label>
+                    <p id="modalTaskAssignee"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Assigned By</label>
+                    <p id="modalTaskAssignedBy"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Assigned Date</label>
+                    <p id="modalTaskAssignedDate"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Due Date</label>
+                    <p id="modalTaskDueDate"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Priority</label>
+                    <p id="modalTaskPriority"></p>
+                </div>
+                <div class="modal-field">
+                    <label>Current Status</label>
+                    <p id="modalTaskStatus"></p>
+                </div>
+                <div id="modalTaskImageField" class="modal-field hidden">
+                    <label>Attached Image</label>
+                    <img id="modalTaskImage" class="task-image-preview" alt="Task image">
+                </div>
+                <div id="statusUpdateSection" class="modal-field hidden">
+                    <label>Update Status</label>
+                    <textarea id="statusRemark" class="form-input" placeholder="Add remark for this status change" rows="3"></textarea>
+                    <input type="file" id="statusImage" class="form-input" accept="image/*">
+                    <small>Remark and image are required for every status update.</small>
+                    <div id="statusButtons" class="status-buttons">
+                        <!-- Status buttons will be populated dynamically -->
+                    </div>
+                </div>
+                <div class="modal-field">
+                    <label>Status History</label>
+                    <div id="statusHistoryList" class="tasks-list"></div>
+                </div>
+                <div id="adminTaskActionsSection" class="modal-field hidden">
+                    <label>Admin Actions</label>
+                    <button id="deleteTaskBtn" class="btn btn-danger btn-block">Delete Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT USER MODAL -->
+    <div id="editUserModal" class="modal hidden">
+        <div class="modal-overlay" id="editUserModalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit User</h2>
+                <button class="modal-close" id="closeEditUserModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label for="editUserName">Full Name</label>
+                    <input type="text" id="editUserName" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="editUserMobile">Mobile Number</label>
+                    <input type="tel" id="editUserMobile" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="editUserPin">PIN</label>
+                    <input type="password" id="editUserPin" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="editUserDesignation">Designation</label>
+                    <input type="text" id="editUserDesignation" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Working Areas (Select Multiple)</label>
+                    <div class="multi-select-wrapper">
+                        <div id="editUserWorkingAreas" class="multi-select">
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Central Utility Office" class="edit-area-checkbox"> Central Utility Office
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Canteen" class="edit-area-checkbox"> Canteen
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Wellman Guest House" class="edit-area-checkbox"> Wellman Guest House
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Jhatibandh Area" class="edit-area-checkbox"> Jhatibandh Area
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Reservoir Area" class="edit-area-checkbox"> Reservoir Area
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="RML 4 Hutment" class="edit-area-checkbox"> RML 4 Hutment
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="RML 5 Hutment" class="edit-area-checkbox"> RML 5 Hutment
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Plumbing" class="edit-area-checkbox"> Plumbing
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Carpenter" class="edit-area-checkbox"> Carpenter
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label co-admin-checkbox">
+                        <input type="checkbox" id="editUserCoAdmin"> Make Co-Admin (Full Permissions)
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button id="saveEditUserBtn" class="btn btn-primary">Save Changes</button>
+                    <button id="closeEditUserModalBtn2" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
